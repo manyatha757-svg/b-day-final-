@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Birthday 🎉</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+body {
+  margin: 0;
+  text-align: center;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4, #a18cd1);
+  color: #222;
+}
+
+.page {
+  display: none;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+.active { display: block; }
+
+button {
+  padding: 12px 22px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 25px;
+  background: #ff4d6d;
+  color: white;
+  cursor: pointer;
+  margin-top: 25px;
+}
+button:hover { background: #ff1f4a; }
+
+h1 { color: #ff1f4a; }
+.small { opacity: 0.85; }
+
+/* Maze */
+#maze {
+  display: grid;
+  grid-template-columns: repeat(7, 45px);
+  gap: 5px;
+  justify-content: center;
+  margin-top: 20px;
+}
+.cell {
+  width: 45px;
+  height: 45px;
+  border-radius: 6px;
+}
+.wall { background: #444; }
+.path { background: #ffecec; }
+.player { font-size: 26px; display: flex; align-items: center; justify-content: center; }
+.goal { background: gold; }
+
+.confetti {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div class="page active" id="p1">
+  <h1>Happy Birthday!!! 🎊🎉</h1>
+  <p>Please don’t be mad at me 🥺</p>
+  <p>This was made with love, chaos, and very little brain power.</p>
+  <p class="small">It’s not perfect, but it’s from me.</p>
+  <button onclick="go(2)">Ready?</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="p2">
+  <p>Okay listen 😏</p>
+  <p>You don’t get the wishes that easily.</p>
+  <p>Answer a few questions first —<br>some easy, some not so much.</p>
+  <p>No cheating 👀</p>
+  <button onclick="go(3)">Let’s go</button>
+</div>
+
+<!-- PAGE 3 – RIDDLES -->
+<div class="page" id="p3">
+  <h2 id="q"></h2>
+  <input id="a" placeholder="Your answer"/>
+  <p id="msg"></p>
+  <button onclick="check()">Submit</button>
+</div>
+
+<!-- PAGE 4 – MAZE -->
+<div class="page" id="p4">
+  <h2>Solve this 😌</h2>
+  <p class="small">Arrow keys / tap buttons</p>
+  <div id="maze"></div>
+  <button onclick="move('up')">⬆️</button><br>
+  <button onclick="move('left')">⬅️</button>
+  <button onclick="move('right')">➡️</button><br>
+  <button onclick="move('down')">⬇️</button>
+</div>
+
+<!-- PAGE 5 – BIRTHDAY -->
+<div class="page" id="p5">
+  <h1>Bazinga!! 😌✨</h1>
+  <p>You cracked them all…</p>
+  <h2>Happyyy 18th!!! 🎉🎉🎉</h2>
+
+  <p>Happy Birthday to the only person<br>
+  who’s seen me at my worst<br>
+  and still chose to stay ❤️</p>
+
+  <p>Happiest birthday <b>Ashweeeeeen!!</b><br>
+  wishing you all the good luck and prosperity 🍀✨<br>
+  and better sense of humour 😭<br>
+  <small>(some people call your jokes lame… I never did 👀)</small></p>
+
+  <button onclick="go(6)">One last thing …</button>
+</div>
+
+<!-- PAGE 6 – LONG MESSAGE -->
+<div class="page" id="p6">
+  <h2>❤️</h2>
+  <p>
+You’re a gorgeous person ❤️ Always be that guy who helps people selflessly ✨<br><br>
+
+Happiest birthday to my favourite person, my best friend <b>Ashweeeeeen</b> 🎉❤️<br><br>
+
+You’re a really important person in my life 🫶  
+Idk what I’d have done without you  
+(probably would’ve been hit by a gaadi and been dead by now fs 😂💀).<br><br>
+
+Thank you for being my best friend — someone I can tell anything to,  
+someone who stayed, always <br><br>
+
+You’re the first real best friend I’ve ever had  
+and I think I got insanely lucky 🍀❤️<br><br>
+
+I’m sorry for making you wait at the bus stop  
+and for being boring and making you miss out on fun 
+and for the times I wasn’t there <br><br>
+
+You’re very important to me ❤️  
+Thank you for existing and being the best part of my life <br><br>
+I’ll always be there for you   
+I care a lot about you and love you lots  
+(of course, as a friend 😌)<br><br>
+
+Happy Birthday 🎂🎉<br>
+— <b>Manyatha</b> 💕
+  </p>
+</div>
+
+<canvas class="confetti"></canvas>
+
+<script>
+/* PAGE NAV */
+function go(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  if(n>=5) confetti();
+}
+
+/* RIDDLES */
+let i=0;
+const qs=[
+["What is the next number? 1,1,2,3,5,8","13","Sheldon’s already judging you 😌"],
+["What is Sheldon’s favourite number?","73","Bazinga… try again"],
+["What was Ross & Monica’s dog called?","chi-chi","Wrong 😭"],
+["One good trait of your best friend?","any","Correct obviously 😌"],
+["Farewell outfit colour?","teal","Nope 👀"],
+["Best friend’s birthday?","any","You should know this 😭"]
+];
+
+function load(){
+  q.innerText=qs[i][0];
+  a.value=""; msg.innerText="";
+}
+load();
+
+function check(){
+  let ans=a.value.toLowerCase();
+  if(qs[i][1]=="any" || ans==qs[i][1]){
+    i++;
+    if(i==qs.length) go(4);
+    else load();
+  } else msg.innerText=qs[i][2];
+}
+
+/* MAZE */
+const mazeMap=[
+"#######",
+"#P #  #",
+"# ### #",
+"#   # #",
+"### # #",
+"#   #G#",
+"#######"
+];
+
+let px=1,py=1;
+function draw(){
+  maze.innerHTML="";
+  mazeMap.forEach((r,y)=>{
+    [...r].forEach((c,x)=>{
+      let d=document.createElement("div");
+      d.className="cell "+(c=="#"?"wall":"path");
+      if(x==px&&y==py){d.className+=" player";d.textContent="🧑"; }
+      if(c=="G") d.className+=" goal";
+      maze.appendChild(d);
+    });
+  });
+}
+draw();
+
+function move(dir){
+  let nx=px, ny=py;
+  if(dir=="up")ny--;
+  if(dir=="down")ny++;
+  if(dir=="left")nx--;
+  if(dir=="right")nx++;
+  if(mazeMap[ny][nx]!="#"){px=nx;py=ny;draw();}
+  if(mazeMap[py][px]=="G") go(5);
+}
+
+/* CONFETTI */
+function confetti(){
+  const c=document.querySelector(".confetti"),ctx=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  let p=[...Array(120)].map(()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*6}));
+  setInterval(()=>{
+    ctx.clearRect(0,0,c.width,c.height);
+    p.forEach(o=>{
+      ctx.fillStyle=`hsl(${Math.random()*360},100%,70%)`;
+      ctx.beginPath();
+      ctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+      ctx.fill();
+      o.y+=2;if(o.y>c.height)o.y=0;
+    });
+  },30);
+}
+</script>
+</body>
+</html>
